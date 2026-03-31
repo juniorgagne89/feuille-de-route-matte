@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Feuille de Route – Transport Matte Ltée</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Times New Roman', Times, serif; font-size: 9pt; background: #bbb; color: #000; }
+
+/* ===== TOOLBAR ===== */
+#toolbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
+  background: #1c1c1c; color: #fff; padding: 5px 10px;
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  font-family: Arial, sans-serif; font-size: 9pt;
+}
+#toolbar strong { flex: 1; font-size: 10pt; }
+.tbtn {
+  background: #3a3a3a; color: #fff; border: 1px solid #555;
+  padding: 4px 10px; border-radius: 3px; cursor: pointer; font-size: 8.5pt;
+  font-family: Arial, sans-serif;
+}
+.tbtn:hover { background: #555; }
+.tbtn.g { background: #2a6020; border-color: #1a4010; }
+.tbtn.g:hover { background: #1a4010; }
+
+/* ===== LAYOUT ===== */
+#layout { display: flex; margin-top: 38px; align-items: flex-start; gap: 10px; padding: 10px; }
+
+/* ===== SIDEBAR (banque de données) ===== */
+#sidebar {
+  width: 200px; flex-shrink: 0; position: sticky; top: 48px;
+  background: #f5f5f5; border: 1px solid #888; border-radius: 4px;
+  padding: 6px; font-family: Arial, sans-serif; font-size: 8pt;
+  max-height: calc(100vh - 60px); overflow-y: auto;
+}
+#sidebar h2 { font-size: 9pt; text-align: center; background: #1c1c1c; color: #fff; padding: 4px; border-radius: 2px; margin-bottom: 5px; }
+.sb-section { margin-bottom: 6px; }
+.sb-section h3 { font-size: 8pt; font-weight: bold; background: #ddd; padding: 2px 4px; border-radius: 2px; margin-bottom: 3px; }
+.sb-section .sb-row { display: flex; gap: 3px; margin-bottom: 2px; }
+.sb-section input[type="text"] {
+  flex: 1; border: 1px solid #aaa; border-radius: 2px; padding: 2px 4px;
+  font-size: 8pt; font-family: Arial, sans-serif;
+}
+.sb-section button.add-sb {
+  background: #2a6020; color: #fff; border: none; border-radius: 2px;
+  padding: 2px 6px; cursor: pointer; font-size: 9pt; font-weight: bold;
+}
+.sb-section button.add-sb:hover { background: #1a4010; }
+.sb-list { list-style: none; max-height: 90px; overflow-y: auto; border: 1px solid #ccc; border-radius: 2px; background: #fff; }
+.sb-list li { display: flex; justify-content: space-between; align-items: center; padding: 1px 4px; font-size: 7.5pt; border-bottom: 1px solid #eee; }
+.sb-list li:last-child { border-bottom: none; }
+.sb-list li button { background: #a00; color: #fff; border: none; border-radius: 50%; width: 13px; height: 13px; cursor: pointer; font-size: 8pt; line-height: 1; padding: 0; }
+.sb-save { width: 100%; background: #1c1c1c; color: #fff; border: none; border-radius: 2px; padding: 4px; cursor: pointer; font-size: 8pt; margin-top: 4px; font-family: Arial, sans-serif; }
+.sb-save:hover { background: #333; }
+
+/* ===== PAGES WRAPPER ===== */
+#pages { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+
+/* ===== PAGE ===== */
+.page { background: #fff; width: 215.9mm; padding: 5mm; box-shadow: 0 2px 12px rgba(0,0,0,.35); }
+
+/* ===== TABLES ===== */
+table { border-collapse: collapse; width: 100%; }
+td, th { border: 1px solid #000; padding: 1px 2px; vertical-align: middle; line-height: 1.25; }
+
+/* ===== INPUTS IN CELLS ===== */
+td input[type="text"], td input[type="date"], td input[type="number"], td input[type="time"] {
+  border: none; background: transparent;
+  font-family: 'Times New Roman', Times, serif; font-size: 8pt;
+  width: 100%; outline: none; text-align: center; padding: 0;
+}
+td input:focus { background: #fffde7; }
+td select {
+  border: none; background: transparent; width: 100%;
+  font-family: 'Times New Roman', Times, serif; font-size: 8pt;
+  outline: none; padding: 0; cursor: pointer;
+}
+td select:focus { background: #fffde7; }
+
+/* ===== HEADER INPUTS ===== */
+.hfield {
+  border: none; border-bottom: 1px solid #000; background: transparent;
+  font-family: 'Times New Roman', Times, serif; font-size: 9pt;
+  outline: none; padding: 0 1px;
+}
+.hfield:focus { background: #fffde7; }
+input[type="number"].year-inp {
+  border: none; background: transparent; font-family: 'Times New Roman', Times, serif;
+  font-size: 14pt; font-weight: bold; font-style: italic; width: 55px;
+  text-align: right; outline: none; padding: 0;
+}
+input[type="number"].year-inp:focus { background: #fffde7; }
+
+/* ===== CHECKBOX STYLING ===== */
+td input[type="checkbox"] { width: auto; cursor: pointer; transform: scale(1.2); }
+
+/* ===== NET field (auto) ===== */
+.net-auto { background: #f0f8ff !important; font-weight: bold; color: #003a80; }
+
+/* ===== RECAP auto total ===== */
+.recap-total { background: #f0f8ff !important; font-weight: bold; }
+
+/* ===== TYPOGRAPHY ===== */
+.bi { font-weight: bold; font-style: italic; }
+.b  { font-weight: bold; }
+.i  { font-style: italic; }
+.sm { font-size: 8pt; }
+.xs { font-size: 7.5pt; }
+.xxs { font-size: 7pt; }
+.center { text-align: center; }
+.right { text-align: right; }
+
+/* ===== PRINT ===== */
+@media print {
+  #toolbar, #sidebar { display: none !important; }
+  #layout { margin-top: 0 !important; padding: 0 !important; gap: 0 !important; background: #fff; display: block; }
+  #pages { display: block; }
+  .page { box-shadow: none !important; width: 100% !important; padding: 5mm !important; page-break-after: always; margin: 0 auto; }
+  .page:last-child { page-break-after: avoid; }
+  td input, td select { background: transparent !important; -webkit-appearance: none; }
+  td input[type="checkbox"] { -webkit-appearance: checkbox; }
+  input[type="date"].print-empty { color: transparent !important; }
+  @page { size: legal portrait; margin: 6mm; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOOLBAR -->
+<div id="toolbar">
+  <strong>🚛 Feuille de Route — Transport Matte Ltée</strong>
+  <button class="tbtn g" onclick="window.print()">🖨 Imprimer / PDF (légal)</button>
+  <button class="tbtn" onclick="sauvegarder()">💾 Sauvegarder</button>
+  <button class="tbtn" onclick="charger()">📂 Charger</button>
+  <button class="tbtn" onclick="nouveau()">🗑 Nouveau</button>
+</div>
+
+<div id="layout">
+
+<!-- ===================== SIDEBAR ===================== -->
+<div id="sidebar">
+  <h2>📋 Banque de données</h2>
+
+  <div class="sb-section">
+    <h3>🏭 Usines / Clients</h3>
+    <div class="sb-row">
+      <input type="text" id="in-usine" placeholder="Ajouter...">
+      <button class="add-sb" onclick="addItem('usines','in-usine')">+</button>
+    </div>
+    <ul class="sb-list" id="list-usines-ui"></ul>
+  </div>
+
+  <div class="sb-section">
+    <h3>🏙 Villes</h3>
+    <div class="sb-row">
+      <input type="text" id="in-ville" placeholder="Ajouter...">
+      <button class="add-sb" onclick="addItem('villes','in-ville')">+</button>
+    </div>
+    <ul class="sb-list" id="list-villes-ui"></ul>
+  </div>
+
+  <div class="sb-section">
+    <h3>⛽ Pétrolières</h3>
+    <div class="sb-row">
+      <input type="text" id="in-petro" placeholder="Ajouter...">
+      <button class="add-sb" onclick="addItem('petros','in-petro')">+</button>
+    </div>
+    <ul class="sb-list" id="list-petros-ui"></ul>
+  </div>
+
+  <div class="sb-section">
+    <h3>🚛 # Camions</h3>
+    <div class="sb-row">
+      <input type="text" id="in-cam" placeholder="Ajouter...">
+      <button class="add-sb" onclick="addItem('cams','in-cam')">+</button>
+    </div>
+    <ul class="sb-list" id="list-cams-ui"></ul>
+  </div>
+
+  <div class="sb-section">
+    <h3>🔗 # Remorques</h3>
+    <div class="sb-row">
+      <input type="text" id="in-rem" placeholder="Ajouter...">
+      <button class="add-sb" onclick="addItem('rems','in-rem')">+</button>
+    </div>
+    <ul class="sb-list" id="list-rems-ui"></ul>
+  </div>
+
+  <button class="sb-save" onclick="sauvegarder()">💾 Sauvegarder tout</button>
+</div>
+
+<!-- ===================== PAGES ===================== -->
+<div id="pages">
+
+<!-- Hidden datalists -->
+<datalist id="dl-usines"></datalist>
+<datalist id="dl-villes"></datalist>
+<datalist id="dl-petros"></datalist>
+<datalist id="dl-cams"></datalist>
+<datalist id="dl-rems"></datalist>
+
+<!-- ================================================================
+     PAGE 1
+     ================================================================ -->
+<div class="page" id="p1">
+
+  <!-- ENTÊTE -->
+  <table style="margin-bottom:3px; border:1px solid #000;">
+    <tr>
+      <td style="width:36%; padding:2px 4px; border:1px solid #000;">
+        <span class="bi">Camionneur:</span>
+        <input type="text" id="chauffeur" class="hfield" style="width:calc(100% - 90px);" list="dl-chauffeurs" placeholder="">
+        <datalist id="dl-chauffeurs"></datalist>
+      </td>
+      <td style="width:13%; padding:2px 4px; border:1px solid #000; text-align:center;">
+        <span class="bi"># employé</span><br>
+        <input type="text" id="employe" class="hfield" style="width:80%;">
+      </td>
+      <td style="width:38%; padding:2px 4px; border:1px solid #000; white-space:nowrap;">
+        <span class="bi">Semaine du&nbsp;</span>
+        <input type="date" id="sem_de" class="hfield" style="width:115px;">
+        <span class="bi">&nbsp;au&nbsp;</span>
+        <input type="date" id="sem_au" class="hfield" style="width:115px;">
+      </td>
+      <td style="width:13%; border:1px solid #000; text-align:right; padding:2px 6px;">
+        <input type="number" id="annee" class="year-inp" value="2025" min="2020" max="2099">
+      </td>
+    </tr>
+    <tr>
+      <td colspan="2" style="border:none;"></td>
+      <td colspan="2" style="border:none; padding:0 4px; font-size:8pt; font-style:italic; text-align:center;">
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(jour)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(jour)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(mois)
+      </td>
+    </tr>
+  </table>
+
+  <!-- TABLEAU PRINCIPAL -->
+  <table id="main-table">
+    <thead>
+      <tr>
+        <th rowspan="2" style="width:5.5%;" class="bi">Date</th>
+        <th rowspan="2" style="width:4.5%;" class="bi sm">#<br>Cam</th>
+        <th rowspan="2" style="width:4.5%;" class="bi sm">#<br>Rem</th>
+        <th colspan="2"                    class="bi sm">ENDROITS</th>
+        <th rowspan="2" style="width:8%;"  class="bi sm">#<br>FACTURE</th>
+        <th colspan="2" style="width:13%;" class="bi xs">TEMPS ATTENTE</th>
+        <th rowspan="2" style="width:6%;"  class="bi sm">NET</th>
+        <th colspan="2" style="width:7%;"  class="bi sm">C &amp; D</th>
+        <th rowspan="2" style="width:8%;"  class="bi xs">Flat<br>bed</th>
+        <th rowspan="2" style="width:6.5%;"class="bi xs">Nbre<br>RDS</th>
+      </tr>
+      <tr>
+        <th style="width:13%;" class="bi xs">Nom usines</th>
+        <th style="width:11%;" class="bi xs">Villes</th>
+        <th style="width:6.5%;"class="bi i xs">DE</th>
+        <th style="width:6.5%;"class="bi i xs">À</th>
+        <th style="width:3.5%;"class="bi xs">C</th>
+        <th style="width:3.5%;"class="bi xs">D</th>
+      </tr>
+    </thead>
+    <tbody id="lignes-tbody">
+      <!-- 57 lignes générées par JS -->
+    </tbody>
+  </table>
+
+</div><!-- /page1 -->
+
+
+<!-- ================================================================
+     PAGE 2
+     ================================================================ -->
+<div class="page" id="p2">
+
+  <!-- TRAVERSIER + DATES -->
+  <table style="margin-bottom:3px;">
+    <tr><td colspan="6" class="bi sm" style="padding:2px 4px;">Traversier Tadoussac-Baie-Ste-Catherine</td></tr>
+    <tr>
+      <td style="width:8%; padding:1px 3px;" class="bi xs">Date:</td>
+      <td style="width:25%;"><input type="date" style="width:100%;"></td>
+      <td style="width:8%; padding:1px 3px;" class="bi xs">Date:</td>
+      <td style="width:25%;"><input type="date" style="width:100%;"></td>
+      <td style="width:8%; padding:1px 3px;" class="bi xs">Date:</td>
+      <td><input type="date" style="width:100%;"></td>
+    </tr>
+    <tr>
+      <td class="bi xs" style="padding:1px 3px;">Date:</td><td><input type="date" style="width:100%;"></td>
+      <td class="bi xs" style="padding:1px 3px;">Date:</td><td><input type="date" style="width:100%;"></td>
+      <td class="bi xs" style="padding:1px 3px;">Date:</td><td><input type="date" style="width:100%;"></td>
+    </tr>
+    <tr>
+      <td class="bi xs" style="padding:1px 3px;">Date:</td><td><input type="date" style="width:100%;"></td>
+      <td class="bi xs" style="padding:1px 3px;">Date:</td><td><input type="date" style="width:100%;"></td>
+      <td class="bi xs" style="padding:1px 3px;">Date:</td><td><input type="date" style="width:100%;"></td>
+    </tr>
+    <tr>
+      <td class="bi xs" style="padding:1px 3px;">Date:</td><td><input type="date" style="width:100%;"></td>
+      <td class="bi xs" style="padding:1px 3px;">Date:</td><td><input type="date" style="width:100%;"></td>
+      <td class="bi xs" style="padding:1px 3px;">Date:</td><td><input type="date" style="width:100%;"></td>
+    </tr>
+    <tr>
+      <td class="bi xs" style="padding:1px 3px;">Date:</td><td><input type="date" style="width:100%;"></td>
+      <td class="bi xs" style="padding:1px 3px;">Date:</td><td><input type="date" style="width:100%;"></td>
+      <td class="bi xs" style="padding:1px 3px;">Date:</td><td><input type="date" style="width:100%;"></td>
+    </tr>
+  </table>
+
+  <!-- FLAT BED OPERATIONS -->
+  <table style="margin-bottom:3px;">
+    <thead>
+      <tr>
+        <th rowspan="2" style="width:7%;"  class="bi xs">Date</th>
+        <th colspan="2" style="width:24%;" class="bi xs">Gréage flatbed (# rem)</th>
+        <th colspan="2" style="width:24%;" class="bi xs">Dégréage flat bed (# rem)</th>
+        <th colspan="2" style="width:24%;" class="bi xs">Toilage flat bed (# rem)</th>
+        <th colspan="2" style="width:21%;" class="bi xs">Détoilage flatbed (# rem)</th>
+      </tr>
+      <tr>
+        <th class="xs">#</th><th class="xs">Nbre</th>
+        <th class="xs">#</th><th class="xs">Nbre</th>
+        <th class="xs">#</th><th class="xs">Nbre</th>
+        <th class="xs">#</th><th class="xs">Nbre</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><input type="date" style="width:100%;"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td><input type="date" style="width:100%;"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td><input type="date" style="width:100%;"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+
+  <!-- COUCHERS / DÉNEIGEMENT / BRIS -->
+  <table style="margin-bottom:3px;">
+    <tr>
+      <td colspan="2" class="bi xs" style="width:31%; padding:2px 3px;">Couchers (Date/Endroit)</td>
+      <td colspan="2" class="bi xs" style="width:31%; padding:2px 3px;">Déneigement (Date/Endroit)</td>
+      <td colspan="2" class="bi xs" style="width:38%; padding:2px 3px;">Bris &amp; Crevaison</td>
+    </tr>
+    <!-- 5 rows couchers + déneigement, bris -->
+    <tr>
+      <td style="width:12%;"><input type="date" style="width:100%;"></td>
+      <td style="width:19%;"><select style="width:100%;" class="vil-sel"><option value=""></option></select></td>
+      <td style="width:12%;"><input type="date" style="width:100%;"></td>
+      <td style="width:19%;"><select style="width:100%;" class="vil-sel"><option value=""></option></select></td>
+      <td style="width:7%;" class="bi xs">Date :</td>
+      <td><input type="date" style="width:100%;"></td>
+    </tr>
+    <tr>
+      <td><input type="date" style="width:100%;"></td>
+      <td><select style="width:100%;" class="vil-sel"><option value=""></option></select></td>
+      <td><input type="date" style="width:100%;"></td>
+      <td><select style="width:100%;" class="vil-sel"><option value=""></option></select></td>
+      <td class="bi xs">Endroit :</td>
+      <td><select style="width:100%;" class="vil-sel"><option value=""></option></select></td>
+    </tr>
+    <tr>
+      <td><input type="date" style="width:100%;"></td>
+      <td><select style="width:100%;" class="vil-sel"><option value=""></option></select></td>
+      <td><input type="date" style="width:100%;"></td>
+      <td><select style="width:100%;" class="vil-sel"><option value=""></option></select></td>
+      <td class="bi xs">Heure:</td>
+      <td><input type="text" style="width:100%;" placeholder="HH:MM"></td>
+    </tr>
+    <tr>
+      <td><input type="date" style="width:100%;"></td>
+      <td><select style="width:100%;" class="vil-sel"><option value=""></option></select></td>
+      <td><input type="date" style="width:100%;"></td>
+      <td><select style="width:100%;" class="vil-sel"><option value=""></option></select></td>
+      <td class="bi xs">Date :</td>
+      <td><input type="date" style="width:100%;"></td>
+    </tr>
+    <tr>
+      <td><input type="date" style="width:100%;"></td>
+      <td><select style="width:100%;" class="vil-sel"><option value=""></option></select></td>
+      <td><input type="date" style="width:100%;"></td>
+      <td><select style="width:100%;" class="vil-sel"><option value=""></option></select></td>
+      <td class="bi xs">Endroit :</td>
+      <td><select style="width:100%;" class="vil-sel"><option value=""></option></select></td>
+    </tr>
+    <tr>
+      <td></td><td></td><td></td><td></td>
+      <td class="bi xs">Heure:</td>
+      <td><input type="text" style="width:100%;" placeholder="HH:MM"></td>
+    </tr>
+  </table>
+
+  <!-- DIESEL -->
+  <table style="margin-bottom:3px;">
+    <thead>
+      <tr><td colspan="7" class="bi sm" style="padding:2px 4px;">Diesel</td></tr>
+      <tr>
+        <th style="width:9%;"  class="bi xs"># Camion</th>
+        <th style="width:11%;" class="bi xs">Date</th>
+        <th style="width:21%;" class="bi xs">Endroit (ville)</th>
+        <th style="width:18%;" class="bi xs">Pétrolière</th>
+        <th style="width:11%;" class="bi xs">Urée (L)</th>
+        <th style="width:13%;" class="bi xs">Quantité (L)</th>
+        <th style="width:17%;" class="bi xs">Odomètre (km)</th>
+      </tr>
+    </thead>
+    <tbody id="diesel-tbody">
+      <!-- 7 lignes générées par JS -->
+    </tbody>
+  </table>
+
+  <!-- RAISONS ATTENTE -->
+  <table style="margin-bottom:3px;">
+    <tr><td class="bi xs" style="padding:2px 4px;">Raisons de l'attente (obligatoire, sinon attente non payée)</td></tr>
+    <tr><td style="height:13px; padding:0 3px;"><input type="text" style="width:100%;"></td></tr>
+    <tr><td style="height:13px; padding:0 3px;"><input type="text" style="width:100%;"></td></tr>
+    <tr><td style="height:13px; padding:0 3px;"><input type="text" style="width:100%;"></td></tr>
+    <tr><td style="height:13px; padding:0 3px;"><input type="text" style="width:100%;"></td></tr>
+    <tr><td style="height:13px; padding:0 3px;"><input type="text" style="width:100%;"></td></tr>
+    <tr><td style="height:13px; padding:0 3px;"><input type="text" style="width:100%;"></td></tr>
+  </table>
+
+  <!-- PRIMES -->
+  <table style="margin-bottom:3px;">
+    <tr>
+      <td rowspan="2" style="width:16%; padding:1px 3px;" class="bi xs">Primes de fin de<br>semaine et nuit:</td>
+      <td style="width:11%;"><input type="number" step="0.01" style="width:100%;"></td>
+      <td style="width:20%; padding:1px 3px;" class="bi xs">Nbre de voyages payables:</td>
+      <td style="width:13%;"><input type="number" step="1" style="width:100%;"></td>
+      <td style="width:22%; padding:1px 3px;" class="bi xs">Nbre primes Côte-Nord</td>
+      <td><input type="number" step="1" style="width:100%;"></td>
+    </tr>
+    <tr>
+      <td></td>
+      <td class="bi xs" style="padding:1px 3px;">Nbre d'heures payables:</td>
+      <td><input type="number" step="0.25" style="width:100%;"></td>
+      <td class="bi xs" style="padding:1px 3px;">Nbre primes Clermont</td>
+      <td><input type="number" step="1" style="width:100%;"></td>
+    </tr>
+  </table>
+
+  <!-- RÉSERVÉ À L'EMPLOYEUR + RECAP (côte à côte) -->
+  <div style="display:flex; border:1px solid #000; margin-bottom:3px;">
+
+    <!-- GAUCHE : RÉSERVÉ À L'EMPLOYEUR -->
+    <div style="flex:1; border-right:2px solid #000;">
+      <table style="width:100%;">
+        <thead>
+          <tr>
+            <th colspan="3" class="bi center xs" style="background:#f0f0f0; padding:2px;">RÉSERVÉ À L'EMPLOYEUR</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="bi xs" style="width:58%;padding:1px 3px;">CHARG./DÉCHARG.</td>    <td style="width:21%;"></td><td style="width:21%;"></td></tr>
+          <tr><td class="bi xs" style="padding:1px 3px;">B-TRAIN COPEAUX</td>              <td></td><td></td></tr>
+          <tr><td class="bi xs" style="padding:1px 3px;">FLAT BED</td>                     <td></td><td></td></tr>
+          <tr><td class="bi xs" style="padding:1px 3px;">ATTENTE</td>                      <td></td><td></td></tr>
+          <tr><td class="bi xs" style="padding:1px 3px;">BRIS</td>                         <td></td><td></td></tr>
+          <tr><td class="bi xs" style="padding:1px 3px;">TOILAGE FLAT BED</td>             <td></td><td></td></tr>
+          <tr><td class="bi xs" style="padding:1px 3px;">GRÉAGE FLAT BED</td>              <td></td><td></td></tr>
+          <tr><td class="bi xs" style="padding:1px 3px;">DÉNEIGEMENT</td>                  <td></td><td></td></tr>
+          <tr><td class="bi xs" style="padding:1px 3px;">TAUX HORAIRE</td>                 <td></td><td></td></tr>
+          <tr><td class="bi xs" style="padding:1px 3px;">HORAIRE CONDUITE</td>             <td></td><td></td></tr>
+          <tr><td class="bi xs" style="padding:1px 3px;">CONGÉ STATUTAIRE</td>             <td></td><td></td></tr>
+          <tr><td class="bi xs" style="padding:1px 3px;">CONGÉ SOCIAL</td>                 <td></td><td></td></tr>
+          <tr><td class="bi xs" style="padding:1px 3px;">RDS</td>                          <td></td><td></td></tr>
+          <tr><td class="bi xs" style="padding:1px 3px;">PRIME STAGIAIRE</td>              <td></td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- DROITE : RECAP HEURES + KM -->
+    <div style="flex:1;">
+      <table style="width:100%;">
+        <thead>
+          <tr>
+            <th colspan="4" class="bi center xs" style="padding:2px;">
+              R E C A P &nbsp;<span class="i xxs">(à remplir par le chauffeur)</span>
+            </th>
+          </tr>
+          <tr>
+            <th colspan="4" class="bi center xxs" style="background:#f8f8f8; padding:1px;">
+              Heures travaillées par jour et total SEULEMENT
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="bi xxs center" style="width:25%;">Dimanche</td>
+            <td class="bi xxs center" style="width:25%;">Lundi</td>
+            <td class="bi xxs center" style="width:25%;">Mardi</td>
+            <td class="bi xxs center" style="width:25%;">Mercredi</td>
+          </tr>
+          <tr>
+            <td style="height:18px;"><input type="time" id="rh_0" oninput="calcRecap()" style="width:100%;font-size:7.5pt;"></td>
+            <td><input type="time" id="rh_1" oninput="calcRecap()" style="width:100%;font-size:7.5pt;"></td>
+            <td><input type="time" id="rh_2" oninput="calcRecap()" style="width:100%;font-size:7.5pt;"></td>
+            <td><input type="time" id="rh_3" oninput="calcRecap()" style="width:100%;font-size:7.5pt;"></td>
+          </tr>
+          <tr>
+            <td class="bi xxs center">Jeudi</td>
+            <td class="bi xxs center">Vendredi</td>
+            <td class="bi xxs center">Samedi</td>
+            <td class="bi xxs center">Total</td>
+          </tr>
+          <tr>
+            <td style="height:18px;"><input type="time" id="rh_4" oninput="calcRecap()" style="width:100%;font-size:7.5pt;"></td>
+            <td><input type="time" id="rh_5" oninput="calcRecap()" style="width:100%;font-size:7.5pt;"></td>
+            <td><input type="time" id="rh_6" oninput="calcRecap()" style="width:100%;font-size:7.5pt;"></td>
+            <td class="recap-total"><input type="text" id="rh_total" readonly style="width:100%;font-size:7.5pt;background:#dff0ff;font-weight:bold;text-align:center;" placeholder="0h00"></td>
+          </tr>
+          <!-- KM PAR JOUR -->
+          <tr>
+            <td colspan="4" class="bi xxs center" style="background:#f0f0f0; padding:1px;">Kilomètres parcourus par jour</td>
+          </tr>
+          <tr>
+            <td class="bi xxs center">Dimanche</td>
+            <td class="bi xxs center">Lundi</td>
+            <td class="bi xxs center">Mardi</td>
+            <td class="bi xxs center">Mercredi</td>
+          </tr>
+          <tr>
+            <td style="height:18px;"><input type="number" step="1" id="km_0" oninput="calcKm()" style="width:100%;font-size:7.5pt;"></td>
+            <td><input type="number" step="1" id="km_1" oninput="calcKm()" style="width:100%;font-size:7.5pt;"></td>
+            <td><input type="number" step="1" id="km_2" oninput="calcKm()" style="width:100%;font-size:7.5pt;"></td>
+            <td><input type="number" step="1" id="km_3" oninput="calcKm()" style="width:100%;font-size:7.5pt;"></td>
+          </tr>
+          <tr>
+            <td class="bi xxs center">Jeudi</td>
+            <td class="bi xxs center">Vendredi</td>
+            <td class="bi xxs center">Samedi</td>
+            <td class="bi xxs center">Total (km)</td>
+          </tr>
+          <tr>
+            <td style="height:18px;"><input type="number" step="1" id="km_4" oninput="calcKm()" style="width:100%;font-size:7.5pt;"></td>
+            <td><input type="number" step="1" id="km_5" oninput="calcKm()" style="width:100%;font-size:7.5pt;"></td>
+            <td><input type="number" step="1" id="km_6" oninput="calcKm()" style="width:100%;font-size:7.5pt;"></td>
+            <td class="recap-total"><input type="number" id="km_total" readonly step="1" style="width:100%;font-size:7.5pt;background:#dff0ff;font-weight:bold;"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- BONNE ROUTE -->
+  <table style="margin-bottom:3px;">
+    <tr>
+      <td class="bi center" style="font-size:10pt; padding:3px;">BONNE ROUTE, SOYEZ PRUDENT!</td>
+      <td class="bi center" style="font-size:11pt; letter-spacing:1px; padding:3px;">TRANSPORT MATTE LTÉE</td>
+    </tr>
+  </table>
+
+  <!-- TOTAL BRUT + AJUSTÉ -->
+  <table style="margin-bottom:3px;">
+    <tr>
+      <td style="width:18%; padding:1px 3px;" class="bi xs">TOTAL BRUT</td>
+      <td style="width:12%;"><input type="number" id="total_brut" step="0.01" oninput="calcAjuste()" style="width:100%;"></td>
+      <td style="width:3%; text-align:center;" class="bi">$</td>
+      <td style="width:22%; padding:1px 3px;" class="bi xs">HEURES TRAVAILLÉES</td>
+      <td style="width:11%;"><input type="number" id="hres_trav" step="0.25" style="width:100%;"></td>
+      <td style="width:34%;"></td>
+    </tr>
+    <tr>
+      <td class="bi xs right" style="padding:1px 4px;">Couchers</td>
+      <td><input type="number" id="couchers_$" step="0.01" oninput="calcAjuste()" style="width:100%;"></td>
+      <td></td>
+      <td class="bi xs" style="padding:1px 3px;">TOTAL BRUT AJUSTÉ:</td>
+      <td><input type="number" id="total_ajuste" readonly step="0.01" style="width:100%; background:#dff0ff; font-weight:bold;"></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td class="bi xs right" style="padding:1px 4px;">– REPAS:</td>
+      <td><input type="number" id="repas_$" step="0.01" oninput="calcAjuste()" style="width:100%;"></td>
+      <td colspan="4"></td>
+    </tr>
+  </table>
+
+  <!-- INSTRUCTIONS -->
+  <div style="padding:2px 4px; border:1px solid #000; font-size:7.5pt; font-style:italic; line-height:1.5;">
+    1. En cas d'accident, de bris ou d'incident, veuillez remplir le formulaire approprié.<br>
+    2. Dans le cas où vous devez vous faire réparer sur la route, n'oubliez pas d'obtenir un numéro d'ordre de la direction.<br>
+    3. Lors d'un bris causé par un employé d'une usine, vous devez faire remplir un rapport par un agent de sécurité avant de quitter l'usine pour rapporter le bris.<br>
+    4. En cas d'accident de travail, assurez-vous de présenter le formulaire d'assignation temporaire fourni par la compagnie au médecin, ceci est obligatoire. Assurez-vous d'en avoir toujours un en votre possession.<br>
+    <b>***En cas de doute sur quoi faire lors d'une situation, n'hésitez pas à nous contacter.***</b>
+  </div>
+
+</div><!-- /page2 -->
+
+</div><!-- /pages -->
+</div><!-- /layout -->
+
+<script>
+// ============================================================
+// BANQUE DE DONNÉES
+// ============================================================
+const DB = {
+  usines: [], villes: [], petros: [], cams: [], rems: []
+};
+
+function loadDB() {
+  const raw = localStorage.getItem('tm_db');
+  if (raw) {
+    const d = JSON.parse(raw);
+    Object.keys(DB).forEach(k => { if (d[k]) DB[k] = d[k]; });
+  }
+  // Données par défaut si vide
+  if (!DB.petros.length) DB.petros = ['Belisle','Esso','Harnois','Irving','Petro-Canada','Petro-Pass','Pipeline'];
+  // Trier toutes les listes au chargement
+  Object.keys(DB).forEach(k => sortList(k));
+}
+
+function saveDB() {
+  localStorage.setItem('tm_db', JSON.stringify(DB));
+}
+
+function sortList(key) {
+  // Numérique si tous les éléments sont des nombres, sinon alphabétique (insensible à la casse)
+  const allNum = DB[key].every(v => !isNaN(v) && v.trim() !== '');
+  if (allNum) {
+    DB[key].sort((a, b) => parseFloat(a) - parseFloat(b));
+  } else {
+    DB[key].sort((a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' }));
+  }
+}
+
+function addItem(key, inputId) {
+  const inp = document.getElementById(inputId);
+  const val = inp.value.trim();
+  if (!val || DB[key].includes(val)) { inp.value=''; return; }
+  DB[key].push(val);
+  sortList(key);
+  inp.value = '';
+  renderDB();
+  saveDB();
+  rebuildDropdowns();
+}
+
+function removeItem(key, val) {
+  DB[key] = DB[key].filter(x => x !== val);
+  renderDB();
+  saveDB();
+  rebuildDropdowns();
+}
+
+function renderDB() {
+  const map = { usines:'list-usines-ui', villes:'list-villes-ui', petros:'list-petros-ui', cams:'list-cams-ui', rems:'list-rems-ui' };
+  Object.entries(map).forEach(([key, ulId]) => {
+    const ul = document.getElementById(ulId);
+    ul.innerHTML = '';
+    DB[key].forEach(val => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span>${val}</span><button onclick="removeItem('${key}','${val.replace(/'/g,"\\'")}')">×</button>`;
+      ul.appendChild(li);
+    });
+  });
+}
+
+function rebuildDropdowns() {
+  // Rebuild datalist elements
+  const dlMap = { usines:'dl-usines', villes:'dl-villes', petros:'dl-petros', cams:'dl-cams', rems:'dl-rems' };
+  Object.entries(dlMap).forEach(([key, dlId]) => {
+    const dl = document.getElementById(dlId);
+    dl.innerHTML = DB[key].map(v => `<option value="${v}">`).join('');
+  });
+
+  // Rebuild select dropdowns in table cells
+  // Cam selects
+  document.querySelectorAll('.cam-sel').forEach(sel => {
+    const cur = sel.value;
+    sel.innerHTML = '<option value=""></option>' + DB.cams.map(v => `<option value="${v}"${v===cur?' selected':''}>${v}</option>`).join('');
+  });
+  // Rem selects
+  document.querySelectorAll('.rem-sel').forEach(sel => {
+    const cur = sel.value;
+    sel.innerHTML = '<option value=""></option>' + DB.rems.map(v => `<option value="${v}"${v===cur?' selected':''}>${v}</option>`).join('');
+  });
+  // Usine selects
+  document.querySelectorAll('.usine-sel').forEach(sel => {
+    const cur = sel.value;
+    sel.innerHTML = '<option value=""></option>' + DB.usines.map(v => `<option value="${v}"${v===cur?' selected':''}>${v}</option>`).join('');
+  });
+  // Ville selects (route)
+  document.querySelectorAll('.ville-sel').forEach(sel => {
+    const cur = sel.value;
+    sel.innerHTML = '<option value=""></option>' + DB.villes.map(v => `<option value="${v}"${v===cur?' selected':''}>${v}</option>`).join('');
+  });
+  // Ville selects (couchers/déneigement)
+  document.querySelectorAll('.vil-sel').forEach(sel => {
+    const cur = sel.value;
+    sel.innerHTML = '<option value=""></option>' + DB.villes.map(v => `<option value="${v}"${v===cur?' selected':''}>${v}</option>`).join('');
+  });
+  // Pétrolière selects
+  document.querySelectorAll('.petro-sel').forEach(sel => {
+    const cur = sel.value;
+    sel.innerHTML = '<option value=""></option>' + DB.petros.map(v => `<option value="${v}"${v===cur?' selected':''}>${v}</option>`).join('');
+  });
+  // Cam diesel selects
+  document.querySelectorAll('.cam-d-sel').forEach(sel => {
+    const cur = sel.value;
+    sel.innerHTML = '<option value=""></option>' + DB.cams.map(v => `<option value="${v}"${v===cur?' selected':''}>${v}</option>`).join('');
+  });
+  // Ville diesel selects
+  document.querySelectorAll('.ville-d-sel').forEach(sel => {
+    const cur = sel.value;
+    sel.innerHTML = '<option value=""></option>' + DB.villes.map(v => `<option value="${v}"${v===cur?' selected':''}>${v}</option>`).join('');
+  });
+}
+
+// ============================================================
+// PAGE 1 — 57 LIGNES FIXES
+// ============================================================
+function buildLignes() {
+  const tbody = document.getElementById('lignes-tbody');
+  for (let i = 0; i < 57; i++) {
+    const tr = document.createElement('tr');
+    tr.style.height = '15px';
+    tr.id = 'r' + i;
+    tr.innerHTML =
+      `<td><input type="date" style="width:100%;font-size:7.5pt;"></td>` +
+      `<td><select class="cam-sel" style="width:100%;font-size:7.5pt;"><option></option></select></td>` +
+      `<td><select class="rem-sel" style="width:100%;font-size:7.5pt;"><option></option></select></td>` +
+      `<td><select class="usine-sel" style="width:100%;font-size:7.5pt;"><option></option></select></td>` +
+      `<td><select class="ville-sel" style="width:100%;font-size:7.5pt;"><option></option></select></td>` +
+      `<td><input type="text" style="width:100%;font-size:7.5pt;"></td>` +
+      `<td class="td-de"><input type="time" style="width:100%;font-size:7pt;" oninput="calcNet(${i})"></td>` +
+      `<td class="td-au"><input type="time" style="width:100%;font-size:7pt;" oninput="calcNet(${i})"></td>` +
+      `<td class="td-net"><input type="text" readonly class="net-auto" style="width:100%;font-size:7.5pt;text-align:center;background:#f0f8ff;"></td>` +
+      `<td style="text-align:center;"><input type="checkbox" class="ckC"></td>` +
+      `<td style="text-align:center;"><input type="checkbox" class="ckD"></td>` +
+      `<td><input type="number" step="0.01" style="width:100%;font-size:7.5pt;"></td>` +
+      `<td><input type="number" step="1" style="width:100%;font-size:7.5pt;"></td>`;
+    tbody.appendChild(tr);
+  }
+}
+
+// Calcul automatique NET (durée attente en h:mm)
+function calcNet(i) {
+  const row = document.getElementById('r' + i);
+  const de = row.querySelector('.td-de input').value;
+  const au = row.querySelector('.td-au input').value;
+  const netInp = row.querySelector('.td-net input');
+  if (de && au) {
+    const [dh, dm] = de.split(':').map(Number);
+    const [ah, am] = au.split(':').map(Number);
+    let mins = (ah * 60 + am) - (dh * 60 + dm);
+    if (mins < 0) mins += 24 * 60;
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    netInp.value = h + 'h' + (m > 0 ? m.toString().padStart(2,'0') : '00');
+  } else {
+    netInp.value = '';
+  }
+}
+
+// ============================================================
+// PAGE 2 — DIESEL (7 lignes fixes)
+// ============================================================
+function buildDiesel() {
+  const tbody = document.getElementById('diesel-tbody');
+  for (let i = 0; i < 7; i++) {
+    const tr = document.createElement('tr');
+    tr.style.height = '15px';
+    tr.innerHTML =
+      `<td><select class="cam-d-sel" style="width:100%;font-size:7.5pt;"><option></option></select></td>` +
+      `<td><input type="date" style="width:100%;font-size:7.5pt;"></td>` +
+      `<td><select class="ville-d-sel" style="width:100%;font-size:7.5pt;"><option></option></select></td>` +
+      `<td><select class="petro-sel" style="width:100%;font-size:7.5pt;"><option></option></select></td>` +
+      `<td><input type="number" step="0.1" min="0" style="width:100%;font-size:7.5pt;" placeholder="L"></td>` +
+      `<td><input type="number" step="1" min="0" style="width:100%;font-size:7.5pt;" placeholder="L"></td>` +
+      `<td><input type="number" step="1" min="0" style="width:100%;font-size:7.5pt;" placeholder="km"></td>`;
+    tbody.appendChild(tr);
+  }
+}
+
+// ============================================================
+// CALCULS AUTO
+// ============================================================
+function calcRecap() {
+  let totalMins = 0;
+  for (let i = 0; i < 7; i++) {
+    const val = document.getElementById('rh_' + i)?.value;
+    if (val) {
+      const parts = val.split(':');
+      totalMins += parseInt(parts[0] || 0) * 60 + parseInt(parts[1] || 0);
+    }
+  }
+  const h = Math.floor(totalMins / 60);
+  const m = totalMins % 60;
+  document.getElementById('rh_total').value = h + 'h' + m.toString().padStart(2, '0');
+}
+function calcKm() {
+  let total = 0;
+  for (let i = 0; i < 7; i++) {
+    total += parseInt(document.getElementById('km_' + i)?.value) || 0;
+  }
+  document.getElementById('km_total').value = total;
+}
+
+function calcAjuste() {
+  const brut = parseFloat(document.getElementById('total_brut')?.value) || 0;
+  const cou  = parseFloat(document.getElementById('couchers_$')?.value) || 0;
+  const rep  = parseFloat(document.getElementById('repas_$')?.value) || 0;
+  document.getElementById('total_ajuste').value = (brut - cou - rep).toFixed(2);
+}
+
+// ============================================================
+// SIDEBAR — ENTER KEY
+// ============================================================
+['in-usine','in-ville','in-petro','in-cam','in-rem'].forEach((id, idx) => {
+  const keyMap = ['usines','villes','petros','cams','rems'];
+  document.getElementById(id)?.addEventListener('keydown', e => {
+    if (e.key === 'Enter') addItem(keyMap[idx], id);
+  });
+});
+
+// ============================================================
+// SAUVEGARDE FORMULAIRE
+// ============================================================
+function getFormData() {
+  const data = {};
+  document.querySelectorAll('input:not([type=checkbox]), textarea').forEach((el, i) => {
+    data[el.id || 'f_' + i] = el.value;
+  });
+  document.querySelectorAll('input[type=checkbox]').forEach((el, i) => {
+    data['ck_' + i] = el.checked;
+  });
+  document.querySelectorAll('select').forEach((el, i) => {
+    data['sel_' + i] = el.value;
+  });
+  return data;
+}
+
+function setFormData(data) {
+  const inputs = [...document.querySelectorAll('input:not([type=checkbox]), textarea')];
+  inputs.forEach((el, i) => {
+    const k = el.id || 'f_' + i;
+    if (data[k] !== undefined) el.value = data[k];
+  });
+  document.querySelectorAll('input[type=checkbox]').forEach((el, i) => {
+    if (data['ck_' + i] !== undefined) el.checked = data['ck_' + i];
+  });
+  document.querySelectorAll('select').forEach((el, i) => {
+    if (data['sel_' + i] !== undefined) el.value = data['sel_' + i];
+  });
+}
+
+function sauvegarder() {
+  localStorage.setItem('tm_form', JSON.stringify(getFormData()));
+  saveDB();
+  alert('✅ Formulaire et banque de données sauvegardés.');
+}
+
+function charger() {
+  const raw = localStorage.getItem('tm_form');
+  if (!raw) { alert('Aucune sauvegarde trouvée.'); return; }
+  setFormData(JSON.parse(raw));
+  alert('✅ Formulaire chargé.');
+}
+
+function nouveau() {
+  if (!confirm('Effacer tout le formulaire ?')) return;
+  document.querySelectorAll('input:not([type=checkbox])').forEach(el => el.value = '');
+  document.querySelectorAll('input[type=checkbox]').forEach(el => el.checked = false);
+  document.querySelectorAll('select').forEach(el => el.value = '');
+  document.getElementById('annee').value = 2025;
+}
+
+// ============================================================
+// IMPRESSION — masquer aaaa-mm-jj dans les cases date vides
+// ============================================================
+window.addEventListener('beforeprint', () => {
+  document.querySelectorAll('input[type="date"]').forEach(el => {
+    if (!el.value) el.classList.add('print-empty');
+  });
+});
+window.addEventListener('afterprint', () => {
+  document.querySelectorAll('input[type="date"].print-empty').forEach(el => {
+    el.classList.remove('print-empty');
+  });
+});
+
+// ============================================================
+// INIT
+// ============================================================
+loadDB();
+buildLignes();
+buildDiesel();
+rebuildDropdowns();
+renderDB();
+</script>
+</body>
+</html>
